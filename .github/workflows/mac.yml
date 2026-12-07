@@ -23,6 +23,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:all
+      # GitHub's Mac runners scan each new disk image with XProtect, which keeps it busy and breaks hdiutil.
+      - run: |
+          sudo pkill -9 XProtect >/dev/null 2>&1 || true
+          while pgrep XProtect; do sleep 3; done
       # One chip at a time: two disk images built at once collide on the runner.
       - run: npx electron-builder --mac --arm64 --publish never
         env:
