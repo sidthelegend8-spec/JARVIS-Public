@@ -1,7 +1,7 @@
 {
   "name": "jarvis-public",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "main": "electron/main.cjs",
   "description": "J.A.R.V.I.S. - a voice assistant for Windows, powered by the Gemini Live API",
@@ -89,6 +89,28 @@
       "createStartMenuShortcut": true,
       "shortcutName": "JARVIS",
       "artifactName": "JARVIS-Public-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon-mac.png",
+      "category": "public.app-category.productivity",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "JARVIS-Public-${version}-${arch}.${ext}",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "JARVIS listens to you through the microphone so you can talk to it."
+      }
+    },
+    "dmg": {
+      "title": "JARVIS ${version}"
     }
   },
   "license": "MIT",

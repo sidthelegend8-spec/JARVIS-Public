@@ -4,14 +4,15 @@ A voice assistant for Windows, powered by Google's Gemini Live. Talk to J.A.R.V.
 you prefer a female voice) and it answers out loud, looks at your screen, researches the web, remembers things about you, opens apps and websites, and
 connects to MCP servers and web APIs.
 
-All you need is a Windows PC, a microphone, and a free Gemini key from Google.
+All you need is a Windows PC or a Mac, a microphone, and a free Gemini key from Google.
 
 ---
 
 ## 1. Download and install (no coding needed)
 
 1. Open the **[Releases page](https://github.com/sidthelegend8-spec/JARVIS-Public/releases/latest)**.
-2. Under **Assets**, click **`JARVIS-Public-Setup-1.0.0.exe`** to download it (about 85 MB).
+2. Under **Assets**, click **`JARVIS-Public-Setup-1.1.0.exe`** to download it (about 85 MB).
+   On a Mac, see [On a Mac](#on-a-mac) below.
 3. Double-click the downloaded file.
 4. Windows may show a blue box saying **"Windows protected your PC"**. This appears for apps that are not
    code-signed (signing certificates cost money; the code is all here to read). Click **More info**, then
@@ -20,6 +21,19 @@ All you need is a Windows PC, a microphone, and a free Gemini key from Google.
    added to your desktop and Start menu.
 6. The first time it opens, it asks **who should answer**: **J.A.R.V.I.S.** (male voice, British) or
    **F.R.I.D.A.Y.** (female voice, soft Irish accent). See [JARVIS or FRIDAY](#jarvis-or-friday).
+
+### On a Mac
+
+1. On the Releases page, download **`JARVIS-Public-1.1.0-arm64.dmg`** for Apple silicon (M1 or newer; Apple
+   menu > About This Mac says "Chip: Apple M...") or **`JARVIS-Public-1.1.0-x64.dmg`** for an Intel Mac.
+2. Open the `.dmg` and drag **JARVIS-Public** into **Applications**.
+3. Open it from Applications. The app is not notarized by Apple (that needs a paid developer account), so
+   macOS says it could not verify it. Click **Done**, open **System Settings > Privacy & Security**, scroll
+   down and click **Open Anyway** next to JARVIS-Public, then **Open Anyway** again.
+4. Allow the microphone when asked. For "What's on my screen?", also allow **Screen Recording** in
+   **Privacy & Security** when asked.
+
+On a Mac, everything works except opening desktop apps by name, which is Windows only for now.
 
 ## 2. Get your free Gemini key (about 2 minutes)
 

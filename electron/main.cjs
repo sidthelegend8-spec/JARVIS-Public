@@ -7,7 +7,8 @@ const {
   safeStorage,
   dialog,
   desktopCapturer,
-  screen
+  screen,
+  systemPreferences
 } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
@@ -423,6 +424,11 @@ app.whenReady().then(async () => {
   );
 
   registerSettingsIpc();
+
+  // macOS asks once for the microphone; the answer is remembered in System Settings.
+  if (process.platform === 'darwin') {
+    await systemPreferences.askForMediaAccess('microphone').catch(() => false);
+  }
 
   try {
     const port = await startServer();

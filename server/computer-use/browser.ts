@@ -67,7 +67,12 @@ const CANDIDATE_PATHS = [
   `${process.env.PROGRAMFILES}\\Google\\Chrome\\Application\\chrome.exe`,
   `${process.env['PROGRAMFILES(X86)']}\\Google\\Chrome\\Application\\chrome.exe`,
   `${process.env.PROGRAMFILES}\\BraveSoftware\\Brave-Browser\\Application\\brave.exe`,
-  `${process.env.LOCALAPPDATA}\\Vivaldi\\Application\\vivaldi.exe`
+  `${process.env.LOCALAPPDATA}\\Vivaldi\\Application\\vivaldi.exe`,
+  // macOS
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+  '/Applications/Opera.app/Contents/MacOS/Opera',
+  '/Applications/Vivaldi.app/Contents/MacOS/Vivaldi'
 ];
 
 /**
