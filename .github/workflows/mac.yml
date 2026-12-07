@@ -24,24 +24,35 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:all
-      # GitHub's Mac runners scan each new disk image with XProtect, which keeps it busy and breaks hdiutil.
+      # The runner's malware scanner holds freshly mounted disk images busy, which breaks electron-builder's own
+      # .dmg step. So electron-builder makes only the .app, and hdiutil packs each one in a single step.
       - run: |
-          sudo pkill -9 XProtect >/dev/null 2>&1 || true
-          while pgrep XProtect; do sleep 3; done
-      # One chip at a time: two disk images built at once collide on the runner.
-      - run: npx electron-builder --mac --arm64 --publish never
+          sudo pkill -9 -i xprotect >/dev/null 2>&1 || true
+      - run: npx electron-builder --mac dir --arm64 --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - run: npx electron-builder --mac --x64 --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Make the disk images
+        run: |
+          V=$(node -p "require('./package.json').version")
+          for A in arm64 x64; do
+            D=release/mac-$A; [ "$A" = x64 ] && D=release/mac
+            S=$(mktemp -d)
+            ditto "$D/JARVIS-Public.app" "$S/JARVIS-Public.app"
+            ln -s /Applications "$S/Applications"
+            for try in 1 2 3; do
+              hdiutil create -volname "JARVIS-Public" -srcfolder "$S" -ov -format UDZO "release/JARVIS-Public-$V-$A.dmg" && break
+              sleep 10
+            done
+            test -f "release/JARVIS-Public-$V-$A.dmg"
+          done
+          ls -la release/*.dmg
       - name: Install the Apple-chip build and launch it
         run: |
           sw_vers
           uname -m
           hdiutil attach release/*-arm64.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
-          cp -R /tmp/jarvis-dmg/JARVIS-Public.app /Applications/
-          hdiutil detach /tmp/jarvis-dmg
+          ditto /tmp/jarvis-dmg/JARVIS-Public.app /Applications/JARVIS-Public.app
+          hdiutil detach -force /tmp/jarvis-dmg || true
           SMOKE_HOLD_MS=8000 SMOKE_SHOT=launch.png node tools/smoke-app.mjs /Applications/JARVIS-Public.app/Contents/MacOS/JARVIS-Public
       - uses: actions/upload-artifact@v4
         if: always()
