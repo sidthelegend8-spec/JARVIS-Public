@@ -19,12 +19,17 @@ import MemoryTab from './MemoryTab';
 import SkillsTab from './SkillsTab';
 import ResearchTab from './ResearchTab';
 import KeysTab from './KeysTab';
+import PersonaPicker from './PersonaPicker';
+import { PersonaId, persona } from '../lib/persona';
+import { geminiKeys, keyRing } from '../lib/key-ring';
 
 type Tab = 'HUD' | 'CHAT' | 'MCP' | 'API' | 'MEMORY' | 'BROWSER' | 'SKILLS' | 'RESEARCH' | 'KEYS';
 const TABS: Tab[] = ['HUD', 'CHAT', 'MCP', 'API', 'MEMORY', 'BROWSER', 'SKILLS', 'RESEARCH', 'KEYS'];
 
 export default function VoiceInterface() {
-  const { settings, save, isConfigured } = useSettings();
+  const { settings, save, isConfigured, isLoaded } = useSettings();
+  const me = persona(settings.persona);
+  const [showPicker, setShowPicker] = useState(false);
   const { sessions, addMessage, flush, endSession } = useChatHistory();
   const chat = useMemo(() => ({ addMessage, flush, endSession }), [addMessage, flush, endSession]);
 
@@ -53,6 +58,29 @@ export default function VoiceInterface() {
   const { isConnected, isStandby, isSpeaking, volume, error, agentActivity, apiUsage, connect, disconnect, toggleStandby, describeScreen, isMuted, setIsMuted, setTextOnly } = useLiveApi(settings, chat, memory, shortcuts, skills);
 
   const { local, utc } = useHudData(settings.homeCity || '');
+
+  // JARVIS or FRIDAY: the voice follows the choice. A live session keeps its voice, so it is ended and the next
+  // press of the mic starts the new one.
+  const pickPersona = async (id: PersonaId) => {
+    const changed = id !== settings.persona;
+    await save({ ...settings, persona: id, voiceName: changed ? persona(id).voice : settings.voiceName });
+    setShowPicker(false);
+    if (changed && isConnected) disconnect();
+  };
+
+  useEffect(() => {
+    document.title = me.name;
+  }, [me.name]);
+
+  // His school's Canvas address (never the token), so the automated browser blocks a custom domain as well.
+  useEffect(() => {
+    if (!settings.canvasUrl.trim()) return;
+    fetch('/api/canvas/host', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: settings.canvasUrl })
+    }).catch(() => {});
+  }, [settings.canvasUrl]);
 
   const mcp = useMcp();
   const apis = useApis();
@@ -161,7 +189,13 @@ export default function VoiceInterface() {
       {/* Top Status Bar */}
       <div className="w-full flex justify-between items-center text-[10px] md:text-xs font-display px-6 pt-6 text-white/50 z-10 tracking-widest uppercase">
         <div className="flex items-center gap-6">
-          <span>SYS.ON // J.A.R.V.I.S.</span>
+          <button
+            onClick={() => setShowPicker(true)}
+            title={`Switch to ${me.id === 'jarvis' ? 'F.R.I.D.A.Y.' : 'J.A.R.V.I.S.'}`}
+            className="hover:text-white transition-colors"
+          >
+            SYS.ON // {me.name}
+          </button>
           <div className="flex flex-wrap gap-4 border-l border-white/20 pl-6" role="tablist" aria-label="JARVIS sections">
             {TABS.map((tab) => (
               <button
@@ -367,7 +401,7 @@ export default function VoiceInterface() {
 
             {/* Center Text */}
             <div className={`z-10 text-2xl md:text-4xl font-bold tracking-[0.4em] ${isMutedColor} ${isMutedGlow} uppercase transition-all duration-300 font-display`}>
-              J.A.R.V.I.S
+              {me.name.replace(/\.$/, '')}
             </div>
 
             {/* Speaking Indicator (Flux Effect) */}
@@ -401,7 +435,7 @@ export default function VoiceInterface() {
             )}
           </div>
         ) : activeTab === 'CHAT' ? (
-          <ChatTab sessions={sessions} />
+          <ChatTab sessions={sessions} assistantName={me.name} />
         ) : activeTab === 'MCP' ? (
           <McpTab
             servers={mcp.servers}
@@ -440,7 +474,7 @@ export default function VoiceInterface() {
             onSetEnabled={savedSkills.setEnabled}
           />
         ) : activeTab === 'RESEARCH' ? (
-          <ResearchTab geminiKey={settings.geminiKey} openId={researchId} />
+          <ResearchTab geminiKey={keyRing.order(geminiKeys(settings))[0] || ''} openId={researchId} />
         ) : activeTab === 'KEYS' ? (
           <KeysTab
             settings={settings}
@@ -507,7 +541,7 @@ export default function VoiceInterface() {
                   animate={{ opacity: 1, scale: 1 }}
                   whileTap={{ scale: 0.9 }}
                   onClick={toggleStandby}
-                  title={isStandby ? 'Wake J.A.R.V.I.S.' : 'Enter standby — only "Hey Jarvis" is heard'}
+                  title={isStandby ? `Wake ${me.name}` : `Enter standby — only "Hey ${me.wakeWord}" is heard`}
                   className={`w-12 h-12 rounded-full border flex items-center justify-center transition-all duration-300 ${
                     isStandby
                       ? 'bg-amber-950/40 border-amber-400/60 text-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.25)]'
@@ -543,6 +577,13 @@ export default function VoiceInterface() {
         whole interface unresponsive. Plain conditional rendering unmounts
         immediately; the cost is the fade-out, which nobody was watching anyway.
       */}
+      {isLoaded && (!settings.persona || showPicker) && (
+        <PersonaPicker
+          current={settings.persona}
+          onPick={pickPersona}
+          onClose={settings.persona ? () => setShowPicker(false) : undefined}
+        />
+      )}
       {showSettings && (
         <SettingsPanel
           settings={settings}

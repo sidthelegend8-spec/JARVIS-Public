@@ -22,7 +22,9 @@
     "test:microphone": "tsx tools/test-microphone.ts",
     "test:live": "tsx tools/test-live-models.ts",
     "test:research": "tsx tools/test-research.ts",
-    "test": "npm run lint && npm run test:live && npm run test:research && npm run test:skills && npm run test:mcp && npm run test:speak"
+    "test:assistant": "tsx tools/test-assistant.ts",
+    "test:canvas": "tsx tools/test-canvas.ts",
+    "test": "npm run lint && npm run test:live && npm run test:assistant && npm run test:canvas && npm run test:research && npm run test:skills && npm run test:mcp && npm run test:speak"
   },
   "devDependencies": {
     "@google/genai": "^1.44.0",

@@ -18,6 +18,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import { createServer } from 'net';
 import { timed, record } from './logger';
+import { browserBlockArgs, isCanvasHost } from '../canvas';
 
 const NAV_TIMEOUT = 30000;
 const ACTION_TIMEOUT = 12000;
@@ -363,7 +364,8 @@ async function launchWithProfile(profile: BrowserProfile): Promise<BrowserContex
     '--profile-directory=Default',
     '--no-first-run',
     '--no-default-browser-check',
-    ...LAUNCH_ARGS
+    ...LAUNCH_ARGS,
+    ...browserBlockArgs() // Canvas is read-only for the assistant: this browser cannot reach it at all
   ];
 
   spawnedBrowser = spawn(profile.executablePath, args, { detached: true, stdio: 'ignore' });
@@ -409,7 +411,7 @@ async function launch(): Promise<Browser> {
       return await chromium.launch({
         executablePath: resolved.path,
         headless: false,
-        args: LAUNCH_ARGS
+        args: [...LAUNCH_ARGS, ...browserBlockArgs()]
       });
     } catch (e) {
       record({
@@ -424,7 +426,7 @@ async function launch(): Promise<Browser> {
 
   // Last resort: Playwright's Chrome channel. Edge is deliberately not tried.
   try {
-    return await chromium.launch({ channel: 'chrome', headless: false, args: LAUNCH_ARGS });
+    return await chromium.launch({ channel: 'chrome', headless: false, args: [...LAUNCH_ARGS, ...browserBlockArgs()] });
   } catch (e) {
     throw new Error(
       'Could not start a browser. Install Opera, Chrome, Brave or Vivaldi. ' +
@@ -453,6 +455,7 @@ export async function ensurePage(): Promise<Page> {
     }
     context.setDefaultTimeout(ACTION_TIMEOUT);
     context.setDefaultNavigationTimeout(NAV_TIMEOUT);
+    await guardCanvas(context);
   }
 
   if (!page || page.isClosed()) page = await context.newPage();
@@ -501,8 +504,43 @@ export async function closeBrowser(): Promise<void> {
   page = null;
 }
 
+/**
+ * Canvas is READ ONLY for the assistant (server/canvas.ts). Its addresses already fail to resolve in this browser;
+ * this second layer aborts every request to Canvas from every page of the context, whatever the method, including
+ * addresses for his school's own domain learned after the browser started.
+ */
+async function guardCanvas(target: BrowserContext): Promise<void> {
+  await target.route(
+    (url) => {
+      try {
+        return isCanvasHost(url.hostname);
+      } catch {
+        return false;
+      }
+    },
+    (route) => {
+      record({ action: 'canvas_blocked', target: route.request().url().slice(0, 120), success: false, durationMs: 0,
+               detail: `${route.request().method()} refused: Canvas is read-only` });
+      return route.abort('blockedbyclient');
+    }
+  );
+}
+
+function refuseCanvas(url: string): void {
+  let host = '';
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return;
+  }
+  if (isCanvasHost(host)) {
+    throw new Error('Canvas is read-only for me and this browser cannot open it. I can read it with my Canvas tools instead.');
+  }
+}
+
 export async function openUrl(rawUrl: string) {
   const url = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+  refuseCanvas(url);
   return timed('open_url', url, async () => {
     const p = await ensurePage();
     await p.goto(url, { waitUntil: 'domcontentloaded' });

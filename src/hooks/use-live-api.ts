@@ -4,7 +4,9 @@ import { AudioRecorder, AudioStreamer } from '../lib/audio-utils';
 import { JarvisSettings } from './use-settings';
 import { ChatMessage } from './use-chat-history';
 import { Skill, steps } from '../lib/skill-utils';
-import { VOICE_PERSONA } from '../lib/jarvis-voice';
+import { Persona, persona, wakes } from '../lib/persona';
+import { classify, geminiKeys, keyRing, withKeys } from '../lib/key-ring';
+import { CANVAS_INSTRUCTION, CANVAS_TOOLS } from '../lib/canvas-tools';
 import { CLASSIC_DEFAULT_MODEL, ENGINE_LABEL, LiveEngine, LiveProfile, liveProfile, realtimeAudio } from '../lib/live-models';
 import { searchWeb } from '../lib/web-search';
 
@@ -36,12 +38,12 @@ export interface MemoryRecorder {
 
 export type LiveMode = 'idle' | 'active' | 'standby';
 
-const SYSTEM_PROMPT = `You are J.A.R.V.I.S.
+/** The system prompt for the chosen assistant (src/lib/persona.ts): JARVIS or FRIDAY. */
+const systemPrompt = (me: Persona) => `You are ${me.name}
 
-${VOICE_PERSONA}
+${me.voicePersona}
 
-Personality: Paul Bettany's Iron Man AI. Dry, witty, precise. Address the user
-as "sir" sparingly — an occasional punctuation mark, not every sentence.
+${me.personality}
 
 CRITICAL INSTRUCTIONS:
 1. SPEED: Answer IMMEDIATELY. Be extremely concise.
@@ -93,13 +95,13 @@ CRITICAL INSTRUCTIONS:
    Do not ask "shall I", "would you like me to", or "should I go ahead" before
    using one — just use it and say what happened afterwards.
 13. RESEARCH: When the user asks you to research something ("research oil
-   prices", "do some research on electric cars"), say "Researching now, sir." and
+   prices", "do some research on electric cars"), say "Researching now, ${me.address}." and
    call "research_topic" with the topic. It takes 20 to 40 seconds. When it
-   returns, say exactly "Research done, sir. Please check your screen." If it
+   returns, say exactly "Research done, ${me.address}. Please check your screen." If it
    fails, say why in a few words.`;
 
-const STANDBY_INSTRUCTION =
-  'SYSTEM: Standby engaged. From now on stay completely silent. Do not speak, do not answer, do not comment, no matter what you hear — the user is not talking to you. Remain silent until they address you as "Jarvis" or "Hey Jarvis".';
+const standbyInstruction = (me: Persona) =>
+  `SYSTEM: Standby engaged. From now on stay completely silent. Do not speak, do not answer, do not comment, no matter what you hear — the user is not talking to you. Remain silent until they address you as "${me.wakeWord}" or "Hey ${me.wakeWord}".`;
 
 const RESUME_INSTRUCTION = (heard: string) =>
   `SYSTEM: The user has called you by name and standby is over. They said: "${heard}". Resume normal behaviour and respond to them now.`;
@@ -125,7 +127,7 @@ const WEB_SEARCH_DECLARATION = {
 const RESEARCH_DECLARATION = {
   name: 'research_topic',
   description:
-    'Researches a topic on the web and shows it in the Research tab: the sources pinned on a board, and a written summary. Takes 20 to 40 seconds. Only when the user asks for research. Say "Researching now, sir." first.',
+    'Researches a topic on the web and shows it in the Research tab: the sources pinned on a board, and a written summary. Takes 20 to 40 seconds. Only when the user asks for research. Say "Researching now" first, with your usual form of address.',
   parameters: {
     type: Type.OBJECT,
     properties: { topic: { type: Type.STRING, description: 'The topic as the user put it, e.g. "oil prices".' } },
@@ -141,8 +143,6 @@ function forEngine<T extends object>(profile: LiveProfile, declarations: T[]): T
 /** Minimum gap between re-sends of the silence rule while dormant. */
 const STANDBY_REASSERT_MS = 10_000;
 
-/** Tolerates the usual mis-transcriptions of the name. */
-const WAKE_RE = /\b(?:hey|hi|ok|okay|yo)?[\s,]*jarv(?:is|ice|es|iss)\b/i;
 
 /**
  * Computer Use, exposed one action at a time rather than as a single opaque
@@ -433,7 +433,9 @@ export function useLiveApi(
   // The engine of the session now open: how microphone audio is sent depends on it.
   const liveProfileRef = useRef<LiveProfile>(liveProfile('classic', CLASSIC_DEFAULT_MODEL));
   // connect() calls itself to fall back to Classic; a ref avoids a stale closure.
-  const connectRef = useRef<((startMuted?: boolean, isTextOnly?: boolean, engine?: LiveEngine) => Promise<void>) | null>(null);
+  const connectRef = useRef<((startMuted?: boolean, isTextOnly?: boolean, engine?: LiveEngine, triedKeys?: string[]) => Promise<void>) | null>(null);
+  /** The Gemini key the live session is using: its web lookups use the same one. */
+  const sessionKeyRef = useRef('');
   const sessionPromiseRef = useRef<Promise<any> | null>(null);
 
   const isBotSpeakingRef = useRef(false);
@@ -611,8 +613,9 @@ export function useLiveApi(
    */
   const harvestMemories = useCallback(async (final = false) => {
     const recorder = memoryRef.current;
-    const { geminiKey, extractModel } = settingsRef.current;
-    if (!recorder || !geminiKey || harvestingRef.current) return;
+    const { extractModel } = settingsRef.current;
+    const keys = geminiKeys(settingsRef.current);
+    if (!recorder || !keys.length || harvestingRef.current) return;
 
     const turns = sessionTurnsRef.current;
     const fresh = turns.slice(harvestedUpToRef.current);
@@ -623,41 +626,46 @@ export function useLiveApi(
     harvestedUpToRef.current = turns.length;
 
     const transcript = fresh
-      .map((t) => `${t.role === 'user' ? 'User' : 'Jarvis'}: ${t.text}`)
+      .map((t) => `${t.role === 'user' ? 'User' : persona(settingsRef.current.persona).wakeWord}: ${t.text}`)
       .join('\n')
       .slice(-6000);
 
     try {
-      const ai = new GoogleGenAI({ apiKey: geminiKey });
-      const candidates = modelCandidates(extractModel);
-      const failures: string[] = [];
-      let raw = '';
+      // Each key in turn while Google says one is out of quota or refused (src/lib/key-ring.ts).
+      const raw = await withKeys(keys, async (geminiKey) => {
+        const ai = new GoogleGenAI({ apiKey: geminiKey });
+        const candidates = modelCandidates(extractModel);
+        const failures: string[] = [];
+        let raw = '';
 
-      for (const model of candidates) {
-        try {
-          const response = await withinTime(ai.models.generateContent({
-            model,
-            contents: [{ role: 'user', parts: [{ text: EXTRACT_PROMPT + transcript }] }]
-          } as any), MODEL_TRY_MS, model);
+        for (const model of candidates) {
+          try {
+            const response = await withinTime(ai.models.generateContent({
+              model,
+              contents: [{ role: 'user', parts: [{ text: EXTRACT_PROMPT + transcript }] }]
+            } as any), MODEL_TRY_MS, model);
 
-          const text = ((response as any)?.text ?? '').trim();
-          // An empty array is a real answer — nothing here was worth keeping —
-          // so only a blank reply counts as a failure worth falling through on.
-          if (text) {
-            if (model !== candidates[0]) log(`Memory model fell back to ${model}.`);
-            raw = text;
-            break;
+            const text = ((response as any)?.text ?? '').trim();
+            // An empty array is a real answer — nothing here was worth keeping —
+            // so only a blank reply counts as a failure worth falling through on.
+            if (text) {
+              if (model !== candidates[0]) log(`Memory model fell back to ${model}.`);
+              raw = text;
+              break;
+            }
+            failures.push(`${model}: returned nothing`);
+          } catch (e: any) {
+            failures.push(`${model}: ${e?.message || 'failed'}`);
           }
-          failures.push(`${model}: returned nothing`);
-        } catch (e: any) {
-          failures.push(`${model}: ${e?.message || 'failed'}`);
         }
-      }
 
-      if (!raw) {
-        console.error('Could not distil memories from this session', failures.join(' | '));
-        return;
-      }
+        if (!raw) throw new Error(failures.join(' | '));
+        return raw;
+      }).catch((e: any) => {
+        console.error('Could not distil memories from this session', e?.message || e);
+        return '';
+      });
+      if (!raw) return;
 
       const match = raw.match(/\[[\s\S]*\]/);
       if (!match) return;
@@ -699,8 +707,9 @@ export function useLiveApi(
       throw new Error('Screen capture is only available in the desktop app.');
     }
 
-    const { geminiKey, extractModel } = settingsRef.current;
-    if (!geminiKey) throw new Error('No Gemini API key configured.');
+    const { extractModel } = settingsRef.current;
+    const keys = geminiKeys(settingsRef.current);
+    if (!keys.length) throw new Error('No Gemini API key configured.');
 
     let shot: { image: string; mimeType: string } | null = await bridge.captureScreen({
       maxWidth: 1600
@@ -715,45 +724,47 @@ export function useLiveApi(
       'and do not mention that you were shown an image.';
 
     try {
-      const ai = new GoogleGenAI({ apiKey: geminiKey });
-      const failures: string[] = [];
+      return await withKeys(keys, async (geminiKey) => {
+        const ai = new GoogleGenAI({ apiKey: geminiKey });
+        const failures: string[] = [];
 
-      for (const model of candidates) {
-        try {
-          const response: any = await withinTime(ai.models.generateContent({
-            model,
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  { inlineData: { mimeType: shot.mimeType, data: shot.image } },
-                  { text: prompt }
-                ]
-              }
-            ]
-          } as any), MODEL_TRY_MS, model);
+        for (const model of candidates) {
+          try {
+            const response: any = await withinTime(ai.models.generateContent({
+              model,
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    { inlineData: { mimeType: shot.mimeType, data: shot.image } },
+                    { text: prompt }
+                  ]
+                }
+              ]
+            } as any), MODEL_TRY_MS, model);
 
-          const answer =
-            (typeof response?.text === 'string' ? response.text : undefined) ??
-            response?.candidates?.[0]?.content?.parts
-              ?.map((p: any) => p?.text)
-              .filter(Boolean)
-              .join(' ');
+            const answer =
+              (typeof response?.text === 'string' ? response.text : undefined) ??
+              response?.candidates?.[0]?.content?.parts
+                ?.map((p: any) => p?.text)
+                .filter(Boolean)
+                .join(' ');
 
-          if (answer?.trim()) {
-            if (model !== candidates[0]) log(`Vision model fell back to ${model}.`);
-            return answer.trim();
+            if (answer?.trim()) {
+              if (model !== candidates[0]) log(`Vision model fell back to ${model}.`);
+              return answer.trim();
+            }
+
+            // A blocked or empty answer is worth naming rather than retrying blindly.
+            const blocked = response?.promptFeedback?.blockReason;
+            failures.push(`${model}: ${blocked ? `blocked (${blocked})` : 'returned nothing'}`);
+          } catch (e: any) {
+            failures.push(`${model}: ${e?.message || 'failed'}`);
           }
-
-          // A blocked or empty answer is worth naming rather than retrying blindly.
-          const blocked = response?.promptFeedback?.blockReason;
-          failures.push(`${model}: ${blocked ? `blocked (${blocked})` : 'returned nothing'}`);
-        } catch (e: any) {
-          failures.push(`${model}: ${e?.message || 'failed'}`);
         }
-      }
 
-      throw new Error(`Could not read the screen. ${failures.join(' | ')}`);
+        throw new Error(`Could not read the screen. ${failures.join(' | ')}`);
+      });
     } finally {
       // Drop the reference immediately; nothing keeps a copy.
       shot = null;
@@ -783,8 +794,9 @@ export function useLiveApi(
       setError('Microphone unavailable');
     });
 
-    sendInstruction(STANDBY_INSTRUCTION);
-    log('Standby engaged. Listening for "Jarvis".');
+    const me = persona(settingsRef.current.persona);
+    sendInstruction(standbyInstruction(me));
+    log(`Standby engaged. Listening for "${me.wakeWord}".`);
   }, [log, sendInstruction]);
 
   const clearWakeTimer = useCallback(() => {
@@ -820,7 +832,7 @@ export function useLiveApi(
       const heard = userBufRef.current.trim();
       userBufRef.current = '';
       modelBufRef.current = '';
-      if (WAKE_RE.test(heard)) exitStandby(heard);
+      if (wakes(settingsRef.current.persona, heard)) exitStandby(heard);
     }, 1200);
   }, [clearWakeTimer, exitStandby]);
 
@@ -851,12 +863,32 @@ export function useLiveApi(
   }, [clearWakeTimer, commitTurn, harvestMemories, log]);
 
   const connect = useCallback(
-    async (startMuted: boolean = false, isTextOnly: boolean = false, engineOverride?: LiveEngine) => {
-      const { geminiKey, liveModel, newestModel, voiceName, liveEngine } = settingsRef.current;
-      if (!geminiKey) {
-        setError('Open settings and add your Gemini API key first');
+    async (startMuted: boolean = false, isTextOnly: boolean = false, engineOverride?: LiveEngine, triedKeys: string[] = []) => {
+      const { liveModel, newestModel, voiceName, liveEngine } = settingsRef.current;
+      const keys = geminiKeys(settingsRef.current);
+      if (!keys.length) {
+        setError('Open the KEYS tab and add your Gemini API key first');
         return;
       }
+      // The first key not yet tried this time that isn't resting (out of quota or refused): main key, then backups.
+      const geminiKey = keyRing.order(keys).find((k) => !triedKeys.includes(k)) ?? keyRing.order(keys)[0];
+      sessionKeyRef.current = geminiKey;
+      const keyName = (k: string) => (keys.indexOf(k) === 0 ? 'the main key' : `backup key ${keys.indexOf(k)}`);
+      /** Out of quota or refused: rest this key; true when another key is starting instead. */
+      const nextKey = (reason: string): boolean => {
+        const fault = classify(reason);
+        if (!fault) return false;
+        keyRing.rest(geminiKey, fault);
+        const tried = [...triedKeys, geminiKey];
+        const next = keyRing.order(keys).find((k) => !tried.includes(k));
+        if (!next) return false;
+        log(`Gemini ${fault === 'quota' ? 'says ' + keyName(geminiKey) + ' is out of quota' : 'refused ' + keyName(geminiKey)}. Trying ${keyName(next)}.`);
+        sessionPromiseRef.current = null;
+        void connectRef.current?.(startMuted, isTextOnly, engineOverride, tried);
+        return true;
+      };
+      const me = persona(settingsRef.current.persona);
+      const canvasOn = Boolean(settingsRef.current.canvasUrl.trim() && settingsRef.current.canvasToken.trim());
       const profile = liveProfile(engineOverride ?? liveEngine ?? 'newest', liveModel, newestModel);
       liveProfileRef.current = profile;
 
@@ -902,7 +934,8 @@ export function useLiveApi(
         const savedSkills = skillsRef.current?.list() || [];
 
         const systemInstruction = [
-          SYSTEM_PROMPT,
+          systemPrompt(me),
+          canvasOn && CANVAS_INSTRUCTION,
           brief &&
             `WHAT YOU ALREADY KNOW:\nThese are things you remember about the user from previous conversations. Treat them as established fact and do not ask about them again. Never read this list aloud.\n${brief}`,
           savedLinks.length > 0 &&
@@ -964,7 +997,7 @@ export function useLiveApi(
                   // off a loop of instructions and replies, up to ~20 a second.
                   if (Date.now() - lastStandbyReassertRef.current > STANDBY_REASSERT_MS) {
                     lastStandbyReassertRef.current = Date.now();
-                    sendInstruction(STANDBY_INSTRUCTION);
+                    sendInstruction(standbyInstruction(me));
                   }
                 }
               } else if (base64Audio && !textOnlyRef.current) {
@@ -993,7 +1026,7 @@ export function useLiveApi(
                   const heard = userBufRef.current.trim();
                   userBufRef.current = '';
                   modelBufRef.current = '';
-                  if (WAKE_RE.test(heard)) exitStandby(heard);
+                  if (wakes(settingsRef.current.persona, heard)) exitStandby(heard);
                   return;
                 }
 
@@ -1025,7 +1058,7 @@ export function useLiveApi(
                     const query = String((fc.args as any)?.query || '').trim();
                     log(`Searching the web: ${query}`);
                     try {
-                      const answer = await searchWeb(geminiKey, liveModel || CLASSIC_DEFAULT_MODEL, query);
+                      const answer = await searchWeb(sessionKeyRef.current || geminiKey, liveModel || CLASSIC_DEFAULT_MODEL, query);
                       log(`Search result: ${answer.slice(0, 160)}`);
                       functionResponses.push({
                         id: fc.id,
@@ -1079,6 +1112,26 @@ export function useLiveApi(
                         response: { result: { success: false, error: reason } }
                       });
                     }
+                  } else if (CANVAS_TOOLS.some((t) => t.name === fc.name)) {
+                    // READ ONLY: the server makes the request, always a GET to a fixed read (server/canvas.ts).
+                    const tool = CANVAS_TOOLS.find((t) => t.name === fc.name)!;
+                    const { canvasUrl, canvasToken } = settingsRef.current;
+                    try {
+                      const res = await fetch('/api/canvas/read', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ what: tool.read, url: canvasUrl, token: canvasToken, course: (fc.args as any)?.course })
+                      });
+                      const data = await res.json().catch(() => ({}));
+                      if (!res.ok) throw new Error(data.error || `Canvas could not be read (${res.status})`);
+                      log(`Read Canvas (${tool.read}).`);
+                      functionResponses.push({ id: fc.id, name: fc.name,
+                                               response: { result: { success: true, read_only: true, items: data.result } } });
+                    } catch (e: any) {
+                      const reason = e?.message || 'Canvas could not be read';
+                      log(`Canvas: ${reason}`);
+                      functionResponses.push({ id: fc.id, name: fc.name, response: { result: { success: false, error: reason } } });
+                    }
                   } else if (fc.name === 'research_topic') {
                     const topic = String((fc.args as any)?.topic || '').trim();
                     log(`Researching ${topic}...`);
@@ -1086,7 +1139,7 @@ export function useLiveApi(
                       const res = await fetch('/api/research', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ topic, key: settingsRef.current.geminiKey })
+                        body: JSON.stringify({ topic, key: keyRing.order(geminiKeys(settingsRef.current))[0] })
                       });
                       const data = await res.json();
                       if (!res.ok || !data.research) throw new Error(data.error || `Research failed (${res.status})`);
@@ -1096,7 +1149,7 @@ export function useLiveApi(
                         id: fc.id,
                         name: fc.name,
                         response: { result: { success: true, on_screen: true, sources: data.research.sources.length,
-                                              say: 'Research done, sir. Please check your screen.' } }
+                                              say: `Research done, ${me.address}. Please check your screen.` } }
                       });
                     } catch (e: any) {
                       const reason = e?.message || 'Research failed';
@@ -1301,6 +1354,11 @@ export function useLiveApi(
                 setMode('idle');
                 setIsSpeaking(false);
                 isBotSpeakingRef.current = false;
+                const why = String(event?.reason || '');
+                // Out of quota or refused: that key rests and, before the session started, the next key starts it.
+                // Later in a session the key still rests, so the next connection uses another.
+                if (!setupDone && nextKey(why)) return;
+                if (setupDone) keyRing.rest(geminiKey, classify(why));
                 // Refused before the session even started: retry once on the
                 // engine that always worked, rather than leaving him silent.
                 if (!setupDone && profile.fallback) {
@@ -1343,7 +1401,7 @@ export function useLiveApi(
                   {
                     name: 'enter_standby',
                     description:
-                      "Enters standby. Use when the user says 'standby', 'go to sleep', or asks you to stop listening until called. Afterwards only the wake word 'Jarvis' is answered.",
+                      `Enters standby. Use when the user says 'standby', 'go to sleep', or asks you to stop listening until called. Afterwards only the wake word '${me.wakeWord}' is answered.`,
                     parameters: { type: Type.OBJECT, properties: {} }
                   },
                   {
@@ -1432,6 +1490,7 @@ export function useLiveApi(
                     description,
                     parameters
                   })),
+                  ...(canvasOn ? CANVAS_TOOLS.map(({ name, description, parameters }) => ({ name, description, parameters })) : []),
                   ...declarations
                 ])
               }
@@ -1444,6 +1503,7 @@ export function useLiveApi(
         await sessionPromise;
       } catch (err: any) {
         console.error('Connection failed:', err);
+        if (nextKey(String(err?.message || ''))) return;
         setError(err.message || 'Failed to connect');
         setMode('idle');
       }

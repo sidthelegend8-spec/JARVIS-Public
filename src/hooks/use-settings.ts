@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { LiveEngine } from '../lib/live-models';
+import type { PersonaId } from '../lib/persona';
+import { MAX_BACKUP_KEYS } from '../lib/key-ring';
 
 export interface JarvisSettings {
   geminiKey: string;
@@ -19,6 +21,13 @@ export interface JarvisSettings {
   mem0Key: string;
   /** Optional: the city whose weather the HUD shows. Empty shows the time only. */
   homeCity: string;
+  /** Who answers: 'jarvis' or 'friday'. Empty until chosen in the first-launch pop-up. */
+  persona: PersonaId | '';
+  /** Up to 10 more Gemini keys, used in turn when one is out of quota or refused. */
+  backupKeys: string[];
+  /** Optional, READ ONLY: the school's Canvas address and an access token. The app only ever reads Canvas. */
+  canvasUrl: string;
+  canvasToken: string;
 }
 
 export const DEFAULT_SETTINGS: JarvisSettings = {
@@ -36,8 +45,23 @@ export const DEFAULT_SETTINGS: JarvisSettings = {
   // took memory extraction down with it.
   extractModel: 'gemini-3.5-flash',
   mem0Key: '',
-  homeCity: ''
+  homeCity: '',
+  persona: '',
+  backupKeys: [],
+  canvasUrl: '',
+  canvasToken: ''
 };
+
+const text = (v: unknown) => (typeof v === 'string' ? v : '');
+const backups = (v: unknown) =>
+  (Array.isArray(v) ? v : []).filter((k): k is string => typeof k === 'string').slice(0, MAX_BACKUP_KEYS);
+/** Keys and the Canvas login survive any migration: they stay valid and are tedious to re-enter. */
+const credentials = (stored: any) => ({
+  geminiKey: text(stored.geminiKey),
+  backupKeys: backups(stored.backupKeys),
+  canvasUrl: text(stored.canvasUrl),
+  canvasToken: text(stored.canvasToken)
+});
 
 const STORAGE_KEY = 'jarvis.settings';
 
@@ -52,11 +76,10 @@ export function migrate(stored: any): JarvisSettings {
   if (!stored || typeof stored !== 'object') return DEFAULT_SETTINGS;
 
   if (stored.schemaVersion !== SCHEMA_VERSION) {
-    return { ...DEFAULT_SETTINGS, geminiKey: typeof stored.geminiKey === 'string' ? stored.geminiKey : '' };
+    return { ...DEFAULT_SETTINGS, ...credentials(stored) };
   }
 
   return {
-    geminiKey: stored.geminiKey || '',
     // Absent or unknown means the user has not chosen: the newest engine.
     liveEngine: ['newest', 'fast', 'classic'].includes(stored.liveEngine) ? stored.liveEngine : 'newest',
     liveModel: stored.liveModel || DEFAULT_SETTINGS.liveModel,
@@ -75,7 +98,10 @@ export function migrate(stored: any): JarvisSettings {
         ? DEFAULT_SETTINGS.extractModel
         : stored.extractModel,
     mem0Key: stored.mem0Key || '',
-    homeCity: typeof stored.homeCity === 'string' ? stored.homeCity : ''
+    homeCity: typeof stored.homeCity === 'string' ? stored.homeCity : '',
+    // Unknown or absent: not chosen, so the pop-up asks (1.0 users are asked once).
+    persona: stored.persona === 'jarvis' || stored.persona === 'friday' ? stored.persona : '',
+    ...credentials(stored)
   };
 }
 
@@ -133,7 +159,7 @@ export function useSettings() {
     await persistSettings(next);
   }, []);
 
-  const isConfigured = Boolean(settings.geminiKey && settings.liveModel);
+  const isConfigured = Boolean((settings.geminiKey || settings.backupKeys.some((k) => k.trim())) && settings.liveModel);
 
   return { settings, save, isLoaded, isConfigured };
 }

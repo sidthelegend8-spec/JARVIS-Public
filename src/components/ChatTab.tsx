@@ -4,6 +4,8 @@ import { ChatSession } from '../hooks/use-chat-history';
 
 interface Props {
   sessions: ChatSession[];
+  /** Who answers now: J.A.R.V.I.S. or F.R.I.D.A.Y. */
+  assistantName?: string;
 }
 
 type RangeKey = 'ALL' | 'TODAY' | '7D' | '30D';
@@ -40,7 +42,7 @@ function highlight(text: string, terms: string[]) {
   );
 }
 
-export default function ChatTab({ sessions }: Props) {
+export default function ChatTab({ sessions, assistantName = 'J.A.R.V.I.S.' }: Props) {
   const [query, setQuery] = useState('');
   const [range, setRange] = useState<RangeKey>('ALL');
 
@@ -164,7 +166,7 @@ export default function ChatTab({ sessions }: Props) {
                           msg.role === 'user' ? 'text-white/50' : 'text-cyan-400/70'
                         }`}
                       >
-                        {msg.role === 'user' ? 'USER' : 'J.A.R.V.I.S'}
+                        {msg.role === 'user' ? 'USER' : assistantName.replace(/\.$/, '')}
                       </span>
                       <span className="text-[8px] text-white/25 font-mono">{formatTime(msg.at)}</span>
                     </div>

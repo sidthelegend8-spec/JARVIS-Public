@@ -11,6 +11,7 @@ import { research, ResearchError, ResearchStore } from './server/research';
 import * as files from './server/files-manager';
 import { buildPdf } from './server/pdf-writer';
 import { launchApp, installedApps } from './server/app-launcher';
+import { readCanvas, rememberCanvasHost } from './server/canvas';
 
 dotenv.config();
 
@@ -248,6 +249,25 @@ app.post('/api/research', async (req, res) => {
 });
 
 app.get('/api/research', (_req, res) => res.json({ research: researchStore.list() }));
+
+// Canvas, READ ONLY (server/canvas.ts): the five fixed reads, every one a GET to the school's Canvas. Nothing here
+// can send anything to Canvas. The token comes from the renderer's encrypted settings with each read and is kept
+// nowhere on this side.
+app.post('/api/canvas/read', async (req, res) => {
+    const { what, url, token, course } = req.body || {};
+    rememberCanvasHost(String(url || ''));
+    try {
+        res.json({ result: await readCanvas(what, { url: String(url || ''), token: String(token || ''), course }) });
+    } catch (e: any) {
+        res.status(400).json({ error: String(e?.message || 'Canvas could not be read.') });
+    }
+});
+
+// His school's Canvas address, without the token, so the automated browser blocks a custom domain too.
+app.post('/api/canvas/host', (req, res) => {
+    rememberCanvasHost(String(req.body?.url || ''));
+    res.json({ ok: true });
+});
 
 app.get('/api/research/:id', (req, res) => {
     const item = researchStore.load(req.params.id);

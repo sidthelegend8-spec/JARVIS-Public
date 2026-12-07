@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { X, Check, Eye, Loader2 } from 'lucide-react';
 import { JarvisSettings } from '../hooks/use-settings';
 import { CLASSIC_DEFAULT_MODEL, FAST_MODEL, LiveEngine, NEWEST_MODEL } from '../lib/live-models';
+import { PERSONAS, persona } from '../lib/persona';
 
 interface Props {
   settings: JarvisSettings;
@@ -33,7 +34,7 @@ export default function SettingsPanel({ settings, onSave, onTestVision, onOpenKe
   const [isSaved, setIsSaved] = useState(false);
   const [vision, setVision] = useState<{ ok: boolean; text: string } | null>(null);
   const [testingVision, setTestingVision] = useState(false);
-  const hasKey = Boolean(settings.geminiKey);
+  const hasKey = Boolean(settings.geminiKey || settings.backupKeys.some((k) => k.trim()));
 
   // Save first, so the test uses the model currently typed in rather than the
   // one that was saved earlier.
@@ -92,6 +93,37 @@ export default function SettingsPanel({ settings, onSave, onTestVision, onOpenKe
           </div>
 
           <div>
+            <label className={LABEL_CLASS}>Assistant</label>
+            <div role="radiogroup" aria-label="Assistant" className="grid grid-cols-2 gap-2">
+              {PERSONAS.map((p) => {
+                const selected = persona(draft.persona).id === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setDraft((prev) => ({ ...prev, persona: p.id, voiceName: p.voice }))}
+                    className={`text-left rounded border px-3 py-2 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/70 ${
+                      selected ? 'border-white/70 bg-white/10' : 'border-white/20 hover:border-white/40'
+                    }`}
+                  >
+                    <span className={`block text-[10px] tracking-widest font-display ${selected ? 'text-white' : 'text-white/60'}`}>
+                      {p.name}
+                    </span>
+                    <span className="block text-[9px] font-mono text-white/30 mt-1 leading-snug">
+                      {p.pronoun === 'he' ? 'Male voice' : 'Female voice'}. "Hey {p.wakeWord}".
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[9px] text-white/30 font-mono mt-1.5">
+              Picking one sets the voice below to match. Save, then press the mic again to hear the change.
+            </p>
+          </div>
+
+          <div>
             <label className={LABEL_CLASS}>Voice Engine</label>
             <div role="radiogroup" aria-label="Voice engine" className="grid grid-cols-3 gap-2">
               {ENGINES.map((engine) => {
@@ -116,7 +148,8 @@ export default function SettingsPanel({ settings, onSave, onTestVision, onOpenKe
               })}
             </div>
             <p className="text-[9px] text-white/30 font-mono mt-1.5">
-              If the chosen engine will not start, J.A.R.V.I.S. moves down the list by himself: 3.8, then 3.1, then 2.5.
+              If the chosen engine will not start, it moves down the list by itself: 3.8, then 3.1, then 2.5. Backup keys
+              in the KEYS tab take over when a key runs out of quota.
             </p>
           </div>
 
@@ -155,7 +188,7 @@ export default function SettingsPanel({ settings, onSave, onTestVision, onOpenKe
               spellCheck={false}
             />
             <p className="text-[9px] text-white/30 font-mono mt-1.5">
-              Change only if Google renames it. If it will not start, he moves to 3.1 by himself.
+              Change only if Google renames it. If it will not start, it moves to 3.1 by itself.
             </p>
           </div>
 
