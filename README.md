@@ -4,6 +4,8 @@ A voice assistant for Windows, powered by Google's Gemini Live. Talk to J.A.R.V.
 you prefer a female voice) and it answers out loud, looks at your screen, researches the web, remembers things about you, opens apps and websites, and
 connects to MCP servers and web APIs.
 
+**Step-by-step install guide with screenshots: [jarvis-t1.vercel.app](https://jarvis-t1.vercel.app)**
+
 All you need is a Windows PC or a Mac, a microphone, and a free Gemini key from Google.
 
 ---

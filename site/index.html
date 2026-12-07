@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up JARVIS or FRIDAY: install guide for Windows and Mac</title>
+<meta name="description" content="Step-by-step guide to download JARVIS or FRIDAY, a free open-source voice assistant for Windows and Mac. Get a Gemini key, set up backup keys, and connect Canvas read only.">
+<meta property="og:title" content="Set up JARVIS or FRIDAY">
+<meta property="og:description" content="A free voice assistant for Windows and Mac. Install it in about 10 minutes.">
+<meta property="og:image" content="/shots/hud-friday.jpg">
+<meta name="theme-color" content="#07090b">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body data-os="win">
+<a class="skip" href="#steps">Skip to the steps</a>
+
+<header class="top">
+  <a class="brand" href="#">
+    <span class="dot" aria-hidden="true"></span>JARVIS<span class="slash">/</span>FRIDAY
+  </a>
+  <nav aria-label="Sections">
+    <a href="#steps">Install</a>
+    <a href="#key">Gemini key</a>
+    <a href="#backups">Backup keys</a>
+    <a href="#canvas">Canvas</a>
+    <a href="#help">Help</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Version 1.1.0 · free and open source</p>
+      <h1>Your own JARVIS or FRIDAY, talking on your computer.</h1>
+      <p class="lede">Ask questions out loud, have it look at your screen, research anything, and check what's due on Canvas. Setup takes about ten minutes, and every step is below.</p>
+      <div class="cta">
+        <a class="btn primary only-win" href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-Setup-1.1.0.exe">Download for Windows</a>
+        <a class="btn primary only-mac" href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-arm64.dmg">Download for Mac (Apple chip)</a>
+        <a class="btn" href="#steps">See the steps</a>
+      </div>
+      <p class="fine only-win">Windows 10 or 11, about 85 MB. On a Mac? <button class="link" data-set-os="mac">Show Mac steps</button></p>
+      <p class="fine only-mac">macOS 11 or newer. Intel Mac? <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-x64.dmg">Get the Intel version</a>. On Windows? <button class="link" data-set-os="win">Show Windows steps</button></p>
+    </div>
+    <figure class="hero-shot frame">
+      <img src="/shots/hud-friday.jpg" width="1920" height="1200" alt="The app's main screen with F.R.I.D.A.Y. in the centre and the microphone button below">
+    </figure>
+  </section>
+
+  <section class="need" aria-labelledby="need-title">
+    <h2 id="need-title" class="kicker">What you need</h2>
+    <ul class="need-list">
+      <li><strong>A computer</strong><span>Windows 10 or 11, or a Mac on macOS 11 or newer</span></li>
+      <li><strong>A microphone</strong><span>The one built into a laptop or headphones works</span></li>
+      <li><strong>A Google account</strong><span>To make a free Gemini key</span></li>
+      <li><strong>10 minutes</strong><span>No coding, no credit card</span></li>
+    </ul>
+  </section>
+
+  <section id="steps" class="steps" aria-labelledby="steps-title">
+    <div class="steps-head">
+      <h2 id="steps-title">Install it, step by step</h2>
+      <div class="os-switch" role="tablist" aria-label="Your computer">
+        <button role="tab" data-set-os="win" aria-selected="true">Windows</button>
+        <button role="tab" data-set-os="mac" aria-selected="false">Mac</button>
+      </div>
+    </div>
+
+    <!-- 1. Download -->
+    <article class="step">
+      <div class="num">1</div>
+      <div class="body">
+        <h3>Download the app</h3>
+        <div class="only-win">
+          <p>Click <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-Setup-1.1.0.exe"><b>Download for Windows</b></a>. You get one file, <code>JARVIS-Public-Setup-1.1.0.exe</code>, in your <b>Downloads</b> folder.</p>
+        </div>
+        <div class="only-mac">
+          <p>First check which chip your Mac has: click the <b>Apple menu</b> (top left), then <b>About This Mac</b>.</p>
+          <ul class="pick">
+            <li><span class="tag">Chip: Apple M1, M2, M3, M4…</span><a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-arm64.dmg">Download <code>JARVIS-Public-1.1.0-arm64.dmg</code></a></li>
+            <li><span class="tag">Processor: Intel</span><a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-x64.dmg">Download <code>JARVIS-Public-1.1.0-x64.dmg</code></a></li>
+          </ul>
+        </div>
+        <p class="note">All downloads also live on the <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/latest">GitHub releases page</a>, under <b>Assets</b>.</p>
+      </div>
+    </article>
+
+    <!-- 2. Install -->
+    <article class="step">
+      <div class="num">2</div>
+      <div class="body">
+        <h3>Install it</h3>
+        <div class="only-win">
+          <ol>
+            <li>Double-click the file you downloaded.</li>
+            <li>A blue box may say <b>"Windows protected your PC"</b>. That appears for any app without a paid code-signing certificate. Click <b>More info</b>, then <b>Run anyway</b>.</li>
+            <li>Pick where to install (the default is fine), click <b>Install</b>, then <b>Finish</b>.</li>
+          </ol>
+          <figure class="sketch" aria-label="Illustration of the Windows warning with the More info link and Run anyway button">
+            <div class="win-box">
+              <p class="win-title">Windows protected your PC</p>
+              <p class="win-text">Microsoft Defender SmartScreen prevented an unrecognized app from starting…</p>
+              <p class="win-link"><span class="hl">More info</span> <i class="badge">1</i></p>
+              <div class="win-buttons"><span class="ghost">Don't run</span><span class="hl solid">Run anyway <i class="badge">2</i></span></div>
+            </div>
+            <figcaption>Illustration. "Run anyway" only appears after you click "More info".</figcaption>
+          </figure>
+          <p>JARVIS opens, and a <b>JARVIS</b> shortcut is added to your desktop and Start menu.</p>
+        </div>
+        <div class="only-mac">
+          <ol>
+            <li>Open the <code>.dmg</code> file and drag <b>JARVIS-Public</b> onto the <b>Applications</b> folder.</li>
+            <li>Open <b>Applications</b> and double-click <b>JARVIS-Public</b>. macOS says it <b>could not verify</b> the app, because it is not notarized (that needs a paid Apple developer account). Click <b>Done</b>.</li>
+            <li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>. Scroll down to <b>Security</b> and click <b>Open Anyway</b> next to "JARVIS-Public was blocked". Confirm with <b>Open Anyway</b> and your password or Touch ID.</li>
+          </ol>
+          <figure class="sketch" aria-label="Illustration of the Privacy and Security settings page with the Open Anyway button">
+            <div class="mac-box">
+              <p class="mac-crumb">System Settings › Privacy &amp; Security</p>
+              <p class="mac-head">Security</p>
+              <div class="mac-row">
+                <span>"JARVIS-Public" was blocked to protect your Mac.</span>
+                <span class="hl solid">Open Anyway</span>
+              </div>
+            </div>
+            <figcaption>Illustration. You only do this once; after that it opens normally.</figcaption>
+          </figure>
+          <p class="note">If macOS says the app <b>"is damaged"</b>, open <b>Terminal</b>, paste this line, press Return, then open the app again:</p>
+          <pre><code>xattr -cr /Applications/JARVIS-Public.app</code></pre>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. Pick -->
+    <article class="step">
+      <div class="num">3</div>
+      <div class="body">
+        <h3>Pick JARVIS or FRIDAY</h3>
+        <p>The first time it opens, it asks who should answer. Click one. You can switch later.</p>
+        <figure class="frame crop">
+          <img src="/shots/picker.jpg" width="1920" height="1200" loading="lazy" alt="Pop-up titled Who should answer, with J.A.R.V.I.S. (male voice) and F.R.I.D.A.Y. (female voice)">
+        </figure>
+        <table class="compare">
+          <thead><tr><th></th><th>J.A.R.V.I.S.</th><th>F.R.I.D.A.Y.</th></tr></thead>
+          <tbody>
+            <tr><th>Voice</th><td>Male, British</td><td>Female, soft Irish accent</td></tr>
+            <tr><th>Calls you</th><td>sir</td><td>boss</td></tr>
+            <tr><th>Wake word</th><td>"Hey Jarvis"</td><td>"Hey Friday"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- 4. Key -->
+    <article class="step" id="key">
+      <div class="num">4</div>
+      <div class="body">
+        <h3>Get your free Gemini key</h3>
+        <p>The app runs on Google's Gemini. A key is like a password that lets the app use it on your account. It's free and takes two minutes.</p>
+        <ol>
+          <li>Go to <a href="https://aistudio.google.com/apikey" rel="noopener">aistudio.google.com/apikey</a> and sign in with your Google account. Accept the terms if asked.</li>
+          <li>Click <b>Create API key</b>.</li>
+          <li>If it asks for a project, pick <b>Create API key in new project</b> (or any project in the list).</li>
+          <li>Your key appears. It starts with <code>AIza</code>. Click <b>Copy</b>.</li>
+        </ol>
+        <figure class="sketch" aria-label="Illustration of the API keys page with the Create API key button and the Copy button">
+          <div class="studio-box">
+            <div class="studio-top"><span>API keys</span><span class="hl solid">+ Create API key <i class="badge">1</i></span></div>
+            <div class="studio-row"><code>AIzaSy••••••••••••••••••••3fQk</code><span class="hl">Copy <i class="badge">2</i></span></div>
+          </div>
+          <figcaption>Illustration of the Google AI Studio keys page, simplified.</figcaption>
+        </figure>
+        <p class="note">Google requires Gemini API users to be 18 or older. If you're younger, ask a parent to make the key on their account. Treat the key like a password: don't post it or send it to anyone.</p>
+      </div>
+    </article>
+
+    <!-- 5. Paste -->
+    <article class="step">
+      <div class="num">5</div>
+      <div class="body">
+        <h3>Paste the key into the app</h3>
+        <ol>
+          <li>In the app, click the <b>KEYS</b> tab at the top.</li>
+          <li>Paste your key into <b>Gemini API Key</b>.</li>
+          <li>Click <b>Test</b>. When it says the key works, click <b>Save</b>.</li>
+        </ol>
+        <figure class="frame">
+          <img src="/shots/keys-gemini.jpg" width="1053" height="168" loading="lazy" alt="The Gemini API Key field with a pasted key and the Test and Save buttons">
+        </figure>
+        <p class="note">Your key is saved only on your computer, encrypted, and sent only to Google.</p>
+      </div>
+    </article>
+
+    <!-- 6. Talk -->
+    <article class="step">
+      <div class="num">6</div>
+      <div class="body">
+        <h3>Start talking</h3>
+        <ol>
+          <li>Click <b>HUD</b>, then the round <b>microphone</b> button at the bottom.</li>
+          <li>Allow the microphone when asked.
+            <span class="only-mac">For "What's on my screen?", also allow <b>Screen Recording</b> in Privacy &amp; Security when asked.</span>
+          </li>
+          <li>Talk normally. Click the microphone again to mute it.</li>
+        </ol>
+        <div class="try">
+          <p class="kicker">Try saying</p>
+          <ul>
+            <li>"What's on my screen?"</li>
+            <li>"Research how black holes form"</li>
+            <li>"Open YouTube and search for lo-fi music"</li>
+            <li>"Remember that my favourite colour is blue"</li>
+            <li>"What's due this week on Canvas?"</li>
+            <li>"Standby" <span>(then "Hey Jarvis" or "Hey Friday" wakes it)</span></li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="switch" class="block">
+    <h2>Switch between JARVIS and FRIDAY</h2>
+    <div class="split">
+      <div>
+        <p>Click the name at the top left of the app (<b>SYS.ON // J.A.R.V.I.S.</b>) to bring the picker back. Or click the <b>gear</b> icon, choose under <b>Assistant</b>, and click <b>Save</b>.</p>
+        <p>If you're mid-conversation, it ends; press the microphone again to hear the new voice.</p>
+      </div>
+      <figure class="frame">
+        <img src="/shots/settings-assistant.jpg" width="693" height="155" loading="lazy" alt="The Assistant setting with J.A.R.V.I.S. and F.R.I.D.A.Y. options">
+      </figure>
+    </div>
+  </section>
+
+  <section id="backups" class="block">
+    <h2>Add backup keys (up to 10)</h2>
+    <div class="split">
+      <div>
+        <p>A free key has a daily limit. Backup keys take over by themselves when one runs out, so the app keeps working.</p>
+        <ol>
+          <li>Make another key on <a href="https://aistudio.google.com/apikey" rel="noopener">AI Studio</a>. Choose <b>Create API key in new project</b> each time: keys in the <b>same project share one limit</b>, so only new projects add more.</li>
+          <li>In <b>KEYS</b>, under <b>Backup Gemini keys</b>, click <b>Add backup key</b>, paste, then <b>Save</b>.</li>
+          <li>To remove one, clear its box and click <b>Save</b>.</li>
+        </ol>
+        <p class="note">A key that ran out rests for 15 minutes; a key Google refuses rests for a day. The main key is always tried first.</p>
+      </div>
+      <figure class="frame">
+        <img src="/shots/keys-backups.jpg" width="1053" height="332" loading="lazy" alt="The Backup Gemini keys section showing 0 of 10 keys and a new backup key field">
+      </figure>
+    </div>
+  </section>
+
+  <section id="canvas" class="block canvas">
+    <p class="eyebrow">Optional · IUSD students</p>
+    <h2>Connect Canvas (read only)</h2>
+    <p class="lede">Let the assistant read your Irvine Unified Canvas: courses and grades, what's due in the next two weeks, missing work and announcements.</p>
+
+    <div class="guarantee">
+      <p class="kicker">It can only read. Nothing is ever submitted.</p>
+      <ul>
+        <li><b>One door.</b> Every request the app sends to Canvas is a read, to a short fixed list of read-only pages. It has no way to send a submission, a post or a change.</li>
+        <li><b>Read tools only.</b> The assistant gets four Canvas tools: courses, due, missing, announcements. None can send anything.</li>
+        <li><b>Browser blocked.</b> The browser the assistant drives can't open Canvas at all, so it can't click a Submit button.</li>
+      </ul>
+    </div>
+
+    <h3>Make your Canvas token</h3>
+    <ol class="big">
+      <li>Go to <a href="https://iusd.instructure.com" rel="noopener"><b>iusd.instructure.com</b></a> and sign in with your normal IUSD school login.</li>
+      <li>In the left bar, click <b>Account</b> (your profile picture), then <b>Settings</b>.</li>
+      <li>Scroll down to <b>Approved Integrations</b> and click <b>+ New Access Token</b>.</li>
+      <li>For <b>Purpose</b>, type <code>JARVIS</code>. For <b>Expires</b>, pick a date (the last day of the school year is a good choice), or leave it blank so it never expires.</li>
+      <li>Click <b>Generate Token</b>. <b>Copy the long token right away.</b> Canvas shows it only once; if you close the box, make a new one.</li>
+    </ol>
+    <figure class="sketch" aria-label="Illustration of the Approved Integrations section with the New Access Token button and the token form">
+      <div class="canvas-box">
+        <div class="canvas-top"><span>Approved Integrations</span><span class="hl solid">+ New Access Token <i class="badge">1</i></span></div>
+        <div class="canvas-form">
+          <label>Purpose <span class="field">JARVIS</span></label>
+          <label>Expires <span class="field muted">Pick a date, or leave blank</span></label>
+          <span class="hl solid">Generate Token <i class="badge">2</i></span>
+        </div>
+      </div>
+      <figcaption>Illustration of Canvas account settings, simplified.</figcaption>
+    </figure>
+
+    <h3>Put it in the app</h3>
+    <div class="split">
+      <ol>
+        <li>Open the <b>KEYS</b> tab and scroll to <b>Canvas</b>.</li>
+        <li>In <b>Canvas address</b>, type <code>https://iusd.instructure.com</code> and click <b>Save</b>.</li>
+        <li>Paste the token into <b>Canvas access token</b>, click <b>Test</b>. It should greet you by name. Then click <b>Save</b>.</li>
+      </ol>
+      <figure class="frame">
+        <img src="/shots/keys-canvas.jpg" width="1053" height="572" loading="lazy" alt="The Canvas section with the address https://iusd.instructure.com saved and a token pasted">
+      </figure>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h4>When it expires</h4>
+        <p>On the date you picked, Canvas stops accepting it and the app says the token was refused. Make a new token the same way and paste it over the old one.</p>
+      </div>
+      <div class="card">
+        <h4>To turn it off</h4>
+        <p>In Canvas: Account, Settings, Approved Integrations, then the trash icon next to JARVIS. In the app, clear the token box and click Save.</p>
+      </div>
+      <div class="card">
+        <h4>Keep it private</h4>
+        <p>Canvas tokens can't be limited to reading on Canvas's side, so treat it like your password. The app itself only ever reads.</p>
+      </div>
+      <div class="card">
+        <h4>No "+ New Access Token"?</h4>
+        <p>Your school may have turned tokens off for students. Ask a teacher or the IUSD help desk.</p>
+      </div>
+    </div>
+
+    <div class="try">
+      <p class="kicker">Then ask</p>
+      <ul>
+        <li>"What's due this week?"</li>
+        <li>"Do I have any missing work?"</li>
+        <li>"What's my grade in Chemistry?"</li>
+        <li>"Any new announcements?"</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="help" class="block">
+    <h2>If something goes wrong</h2>
+    <div class="faq">
+      <details>
+        <summary>It doesn't answer when I talk</summary>
+        <p>Open <b>KEYS</b> and click <b>Test</b> next to your Gemini key. Then check the microphone is allowed.
+        Windows: Settings, Privacy &amp; security, Microphone, and turn on "Let desktop apps access your microphone".
+        Mac: System Settings, Privacy &amp; Security, Microphone, and turn on JARVIS-Public.</p>
+      </details>
+      <details>
+        <summary>It says my key ran out of quota</summary>
+        <p>Free keys have a daily limit. Wait a while, or add <a href="#backups">backup keys</a> made in new projects.</p>
+      </details>
+      <details>
+        <summary>"Could not reach Canvas at that address"</summary>
+        <p>Check the Canvas address is exactly <code>https://iusd.instructure.com</code> and that you're online.</p>
+      </details>
+      <details>
+        <summary>"Canvas did not accept that token"</summary>
+        <p>The token expired, was deleted, or was copied with a piece missing. Make a new one and paste the whole thing.</p>
+      </details>
+      <details>
+        <summary>"What's on my screen?" doesn't work on Mac</summary>
+        <p>System Settings, Privacy &amp; Security, Screen &amp; System Audio Recording, turn on JARVIS-Public, then quit and reopen the app.</p>
+      </details>
+      <details>
+        <summary>Is it safe? Why the warnings when installing?</summary>
+        <p>The warnings appear because the app isn't signed with a paid certificate. All of the code is public on <a href="https://github.com/sidthelegend8-spec/JARVIS-Public">GitHub</a> for anyone to read. Your keys, chats and memories stay on your computer.</p>
+      </details>
+      <details>
+        <summary>Does everything work on a Mac?</summary>
+        <p>Almost. Opening desktop apps by name ("Open Spotify") is Windows only for now. Everything else works the same.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Free and open source. <a href="https://github.com/sidthelegend8-spec/JARVIS-Public">Code on GitHub</a> · <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/latest">All downloads</a></p>
+  <p class="fine">A fan-made assistant inspired by the AI in the Iron Man films. Not affiliated with Marvel, Disney, Google or Instructure.</p>
+</footer>
+</body>
+</html>
