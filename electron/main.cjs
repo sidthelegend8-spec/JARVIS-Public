@@ -425,9 +425,10 @@ app.whenReady().then(async () => {
 
   registerSettingsIpc();
 
-  // macOS asks once for the microphone; the answer is remembered in System Settings.
+  // macOS asks once for the microphone; the answer is remembered in System Settings. Not awaited: the window
+  // opens behind the prompt instead of waiting on it.
   if (process.platform === 'darwin') {
-    await systemPreferences.askForMediaAccess('microphone').catch(() => false);
+    systemPreferences.askForMediaAccess('microphone').catch(() => false);
   }
 
   try {

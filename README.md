@@ -13,7 +13,7 @@ All you need is a Windows PC or a Mac, a microphone, and a free Gemini key from 
 ## 1. Download and install (no coding needed)
 
 1. Open the **[Releases page](https://github.com/sidthelegend8-spec/JARVIS-Public/releases/latest)**.
-2. Under **Assets**, click **`JARVIS-Public-Setup-1.1.0.exe`** to download it (about 85 MB).
+2. Under **Assets**, click **`JARVIS-Public-Setup-1.1.1.exe`** to download it (about 120 MB).
    On a Mac, see [On a Mac](#on-a-mac) below.
 3. Double-click the downloaded file.
 4. Windows may show a blue box saying **"Windows protected your PC"**. This appears for apps that are not
@@ -26,8 +26,8 @@ All you need is a Windows PC or a Mac, a microphone, and a free Gemini key from 
 
 ### On a Mac
 
-1. On the Releases page, download **`JARVIS-Public-1.1.0-arm64.dmg`** for Apple silicon (M1 or newer; Apple
-   menu > About This Mac says "Chip: Apple M...") or **`JARVIS-Public-1.1.0-x64.dmg`** for an Intel Mac.
+1. On the Releases page, download **`JARVIS-Public-1.1.1-arm64.dmg`** for Apple silicon (M1 or newer, or the A18 Pro in
+   the MacBook Neo; Apple menu > About This Mac says "Chip: Apple ...") or **`JARVIS-Public-1.1.1-x64.dmg`** for an Intel Mac.
 2. Open the `.dmg` and drag **JARVIS-Public** into **Applications**.
 3. Open it from Applications. The app is not notarized by Apple (that needs a paid developer account), so
    macOS says it could not verify it. Click **Done**, open **System Settings > Privacy & Security**, scroll

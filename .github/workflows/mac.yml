@@ -14,7 +14,8 @@ permissions:
 
 jobs:
   mac:
-    runs-on: macos-latest
+    # macOS 26, the system a MacBook Neo ships with, on Apple silicon (arm64, like its A18 Pro).
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,6 +35,19 @@ jobs:
       - run: npx electron-builder --mac --x64 --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Install the Apple-chip build and launch it
+        run: |
+          sw_vers
+          uname -m
+          hdiutil attach release/*-arm64.dmg -mountpoint /tmp/jarvis-dmg -nobrowse
+          cp -R /tmp/jarvis-dmg/JARVIS-Public.app /Applications/
+          hdiutil detach /tmp/jarvis-dmg
+          SMOKE_HOLD_MS=8000 SMOKE_SHOT=launch.png node tools/smoke-app.mjs /Applications/JARVIS-Public.app/Contents/MacOS/JARVIS-Public
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-launch
+          path: launch.png
       - run: gh release upload "${{ inputs.tag }}" release/*.dmg --clobber
         env:
           GH_TOKEN: ${{ github.token }}

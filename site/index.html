@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/app.js" defer></script>
 </head>
-<body data-os="win">
+<body data-os="mac">
 <a class="skip" href="#steps">Skip to the steps</a>
 
 <header class="top">
@@ -32,16 +32,16 @@
 <main>
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">Version 1.1.0 · free and open source</p>
+      <p class="eyebrow">Version 1.1.1 · free and open source</p>
       <h1>Your own JARVIS or FRIDAY, talking on your computer.</h1>
       <p class="lede">Ask questions out loud, have it look at your screen, research anything, and check what's due on Canvas. Setup takes about ten minutes, and every step is below.</p>
       <div class="cta">
-        <a class="btn primary only-win" href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-Setup-1.1.0.exe">Download for Windows</a>
-        <a class="btn primary only-mac" href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-arm64.dmg">Download for Mac (Apple chip)</a>
+        <a class="btn primary only-win" href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.1/JARVIS-Public-Setup-1.1.1.exe">Download for Windows</a>
+        <a class="btn primary only-mac" href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.1/JARVIS-Public-1.1.1-arm64.dmg">Download for Mac (Apple chip)</a>
         <a class="btn" href="#steps">See the steps</a>
       </div>
-      <p class="fine only-win">Windows 10 or 11, about 85 MB. On a Mac? <button class="link" data-set-os="mac">Show Mac steps</button></p>
-      <p class="fine only-mac">macOS 11 or newer. Intel Mac? <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-x64.dmg">Get the Intel version</a>. On Windows? <button class="link" data-set-os="win">Show Windows steps</button></p>
+      <p class="fine only-win">Windows 10 or 11, about 120 MB. On a Mac? <button class="link" data-set-os="mac">Show Mac steps</button></p>
+      <p class="fine only-mac">macOS 12 or newer. Intel Mac? <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.1/JARVIS-Public-1.1.1-x64.dmg">Get the Intel version</a>. On Windows? <button class="link" data-set-os="win">Show Windows steps</button></p>
     </div>
     <figure class="hero-shot frame">
       <img src="/shots/hud-friday.jpg" width="1920" height="1200" alt="The app's main screen with F.R.I.D.A.Y. in the centre and the microphone button below">
@@ -51,7 +51,7 @@
   <section class="need" aria-labelledby="need-title">
     <h2 id="need-title" class="kicker">What you need</h2>
     <ul class="need-list">
-      <li><strong>A computer</strong><span>Windows 10 or 11, or a Mac on macOS 11 or newer</span></li>
+      <li><strong>A computer</strong><span>Windows 10 or 11, or a Mac on macOS 12 or newer</span></li>
       <li><strong>A microphone</strong><span>The one built into a laptop or headphones works</span></li>
       <li><strong>A Google account</strong><span>To make a free Gemini key</span></li>
       <li><strong>10 minutes</strong><span>No coding, no credit card</span></li>
@@ -62,8 +62,8 @@
     <div class="steps-head">
       <h2 id="steps-title">Install it, step by step</h2>
       <div class="os-switch" role="tablist" aria-label="Your computer">
-        <button role="tab" data-set-os="win" aria-selected="true">Windows</button>
-        <button role="tab" data-set-os="mac" aria-selected="false">Mac</button>
+        <button role="tab" data-set-os="mac" aria-selected="true">Mac</button>
+        <button role="tab" data-set-os="win" aria-selected="false">Windows</button>
       </div>
     </div>
 
@@ -73,13 +73,13 @@
       <div class="body">
         <h3>Download the app</h3>
         <div class="only-win">
-          <p>Click <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-Setup-1.1.0.exe"><b>Download for Windows</b></a>. You get one file, <code>JARVIS-Public-Setup-1.1.0.exe</code>, in your <b>Downloads</b> folder.</p>
+          <p>Click <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.1/JARVIS-Public-Setup-1.1.1.exe"><b>Download for Windows</b></a>. You get one file, <code>JARVIS-Public-Setup-1.1.1.exe</code>, in your <b>Downloads</b> folder.</p>
         </div>
         <div class="only-mac">
           <p>First check which chip your Mac has: click the <b>Apple menu</b> (top left), then <b>About This Mac</b>.</p>
           <ul class="pick">
-            <li><span class="tag">Chip: Apple M1, M2, M3, M4…</span><a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-arm64.dmg">Download <code>JARVIS-Public-1.1.0-arm64.dmg</code></a></li>
-            <li><span class="tag">Processor: Intel</span><a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.0/JARVIS-Public-1.1.0-x64.dmg">Download <code>JARVIS-Public-1.1.0-x64.dmg</code></a></li>
+            <li><span class="tag">Chip: Apple M1, M2, M3, M4… or A18 Pro (MacBook Neo)</span><a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.1/JARVIS-Public-1.1.1-arm64.dmg">Download <code>JARVIS-Public-1.1.1-arm64.dmg</code></a></li>
+            <li><span class="tag">Processor: Intel</span><a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/download/v1.1.1/JARVIS-Public-1.1.1-x64.dmg">Download <code>JARVIS-Public-1.1.1-x64.dmg</code></a></li>
           </ul>
         </div>
         <p class="note">All downloads also live on the <a href="https://github.com/sidthelegend8-spec/JARVIS-Public/releases/latest">GitHub releases page</a>, under <b>Assets</b>.</p>
@@ -170,7 +170,6 @@
           </div>
           <figcaption>Illustration of the Google AI Studio keys page, simplified.</figcaption>
         </figure>
-        <p class="note">Google requires Gemini API users to be 18 or older. If you're younger, ask a parent to make the key on their account. Treat the key like a password: don't post it or send it to anyone.</p>
       </div>
     </article>
 
@@ -323,6 +322,10 @@
         <li>"Any new announcements?"</li>
       </ul>
     </div>
+  </section>
+
+  <section class="bday only-mac" aria-label="Birthday message">
+    <p class="bday-text">Happy Birthday Chloe</p>
   </section>
 
   <section id="help" class="block">
